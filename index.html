@@ -23,9 +23,26 @@ table{width:100%;border-collapse:collapse;font-size:12px;overflow-x:auto;display
 <div class="rt" id="rt"></div></header>
 <main>
 <section class="card"><h2>SỐ LIỆU THUỶ VĂN</h2>
-<div class="dam"><div class="water" id="water"></div><div class="wall"></div>
-<div class="line" style="bottom:87.5%">MNDBT 410 m</div><div class="line" style="bottom:47.5%">Ngưỡng tràn 394 m</div>
-<div class="line" id="floodLine" style="color:#7c3aed;border-color:#7c3aed"></div></div>
+<svg viewBox="0 0 1000 340" style="width:100%;display:block;border-radius:10px;background:linear-gradient(#a5d8ff,#e7f5ff)">
+<defs><linearGradient id="wg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#339af0"/><stop offset="1" stop-color="#1864ab"/></linearGradient>
+<linearGradient id="cg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ced4da"/><stop offset="1" stop-color="#868e96"/></linearGradient></defs>
+<polygon points="0,120 120,55 260,120" fill="#74c69d" opacity=".55"/><polygon points="150,120 300,40 450,120" fill="#40916c" opacity=".45"/>
+<rect id="waterRect" x="0" y="95" width="620" height="215" fill="url(#wg)" opacity=".92"/>
+<polygon points="620,310 700,105 760,105 850,310" fill="url(#cg)"/>
+<polygon points="700,105 760,105 850,310 790,310" fill="#000" opacity=".08"/>
+<rect x="688" y="92" width="86" height="14" fill="#495057"/>
+<path d="M700 106 Q731 150 700 205 L762 205 Q742 150 762 106 Z" fill="#1971c2" stroke="#0b3d66" stroke-width="3"/>
+<path d="M702 130 H758 M704 155 H756 M702 180 H760" stroke="#a5d8ff" stroke-width="3"/>
+<rect x="706" y="45" width="16" height="52" rx="4" fill="#fab005" stroke="#e67700"/><rect x="740" y="45" width="16" height="52" rx="4" fill="#fab005" stroke="#e67700"/>
+<path d="M762 205 C830 220 850 265 1000 282 L1000 340 L850 340 Z" fill="#adb5bd"/>
+<path id="flow" d="M762 212 C830 228 855 270 1000 288" fill="none" stroke="#4dabf7" stroke-width="12" stroke-linecap="round" stroke-dasharray="22 14" style="display:none;animation:fl 2.2s linear infinite"/>
+<style>@keyframes fl{to{stroke-dashoffset:-72}}</style>
+<line x1="0" x2="620" y1="82" y2="82" stroke="#c92a2a" stroke-dasharray="7 5"/><text x="10" y="74" font-size="15" fill="#c92a2a" font-weight="bold">MNDBT 410 m</text>
+<line id="floodLine" x1="0" x2="620" y1="82" y2="82" stroke="#7048e8" stroke-dasharray="7 5"/><text id="floodText" x="230" y="74" font-size="15" fill="#7048e8" font-weight="bold"></text>
+<line id="curLine" x1="0" x2="620" y1="95" y2="95" stroke="#fff" stroke-width="2.5"/><text id="curText" x="360" y="122" font-size="16" fill="#fff" font-weight="bold"></text>
+<line x1="0" x2="620" y1="186" y2="186" stroke="#c92a2a" stroke-dasharray="7 5"/><text x="10" y="178" font-size="15" fill="#c92a2a">Ngưỡng tràn 394 m</text>
+<line x1="0" x2="620" y1="310" y2="310" stroke="#343a40" stroke-dasharray="7 5"/><text x="10" y="302" font-size="15" fill="#fff">MNC 375 m</text>
+</svg>
 <div class="grid" style="margin-top:10px">
 <div class="stat">Mực nước hồ hiện tại<b id="level">409.93 m</b></div>
 <div class="stat">Dung tích hữu ích hiện tại<b id="vol">-</b><span id="volPct"></span></div>
@@ -80,8 +97,8 @@ function render(){let l=+cur.level||0,vu=Math.max(0,interp(l,2)),vt=interp(l,1),
 level.textContent=fmt(l)+' m';vol.textContent=fmt(vu)+' tr.m³';volPct.textContent=fmt(vu/205.18*100,1)+'% dung tích hữu ích ở 410 m';
 volTotal.textContent=fmt(vt)+' tr.m³';floodEl=document.getElementById('flood');floodEl.textContent=fl[1];
 qin.textContent=fmt(cur.qin,1);qtur.textContent=fmt(cur.qtur,1);qspill.textContent=fmt(cur.qspill,1);valve.textContent=fmt(cur.valve,1)+' %';
-water.style.height=Math.max(0,Math.min(100,(l-375)/40*100))+'%';
-let flLine=document.getElementById('floodLine');flLine.style.bottom=((fl[0]-375)/40*100)+'%';flLine.textContent='Mực nước cao nhất mùa lũ '+fl[1];
+let y=310-Math.max(0,Math.min(1,(l-375)/40))*228;waterRect.setAttribute('y',y);waterRect.setAttribute('height',310-y);curLine.setAttribute('y1',y);curLine.setAttribute('y2',y);curText.setAttribute('y',y+24);curText.textContent='Mực nước hiện tại '+fmt(l)+' m';flow.style.display=(+cur.qspill>0)?'block':'none';
+let fy=310-Math.max(0,Math.min(1,(fl[0]-375)/40))*228;floodLine.setAttribute('y1',fy);floodLine.setAttribute('y2',fy);floodText.setAttribute('y',fy-8);floodText.textContent='Cao nhất mùa lũ '+fl[1];
 warn.textContent=l>fl[0]?'CẢNH BÁO: Mực nước hồ vượt mức cao nhất mùa lũ áp dụng':(l<375?'Dưới mực nước chết 375 m':'');
 last.textContent=cur.time?'Lần cập nhật gần nhất: '+cur.time:'';
 h1.textContent=fmt(cur.h1);h2.textContent=fmt(cur.h2);htot.textContent=fmt((+cur.h1||0)+(+cur.h2||0));
